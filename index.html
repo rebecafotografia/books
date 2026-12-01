@@ -64,7 +64,7 @@ function renderPanel(){const current=adminAlbums.find(x=>x.slug===editSlug)||nul
     const name=file.name.replace(/[^a-zA-Z0-9_.() -]/g,'_');
     try{
      status.textContent='Enviando originais e criando miniaturas · '+(done+1)+'/'+files.length+' · '+file.name;
-     const thumbTask=file.type.startsWith('image/')&&!/\.gif$/i.test(name)?makeWebpThumbnail(file).catch(err=>{failed.push(name+' (miniatura: '+err.message+')');return null}):Promise.resolve(null);
+     const thumbTask=/\.(jpe?g|png|webp|avif)$/i.test(name)?makeWebpThumbnail(file).catch(err=>{failed.push(name+' (miniatura: '+err.message+')');return null}):Promise.resolve(null);
      const original=await uploadBlob(current.slug,name,'media',file);entries.push({name:original.name,kind:'media',sha:original.sha});
      const thumb=await thumbTask;if(thumb){try{const uploaded=await uploadBlob(current.slug,name,'thumbnail',thumb);entries.push({name:uploaded.name,kind:'thumbnail',sha:uploaded.sha})}catch(err){failed.push(name+' (miniatura: '+err.message+')')}}
     }catch(err){failed.push(name+' ('+err.message+')')}
