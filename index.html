@@ -99,6 +99,6 @@ function renderPanel(){const current=adminAlbums.find(x=>x.slug===editSlug)||nul
   finally{upload.disabled=false;optimize.disabled=false}
  };
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir '+b.dataset.delete+' permanentemente?'))return;try{await api('/api/admin/delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:current.slug,name:b.dataset.delete})});renderAdmin()}catch(err){toast(err.message)}})
-}
+}}
 go();
 </script></body></html>
