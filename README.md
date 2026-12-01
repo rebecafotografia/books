@@ -74,4 +74,5 @@ No álbum do cliente, o primeiro filtro é **Todas as fotos**, seguido pelas cat
 - O painel gera miniaturas WebP de até 1600 px, em `albums/<album>/thumbs/`, sem alterar os originais.
 - Em álbuns já existentes, use **Otimizar fotos já enviadas** uma vez para gerar as miniaturas que faltam. GIFs animados e vídeos não são convertidos.
 - Novos uploads de fotos geram miniaturas automaticamente. O upload usa até dois arquivos em paralelo e publica o lote em um único commit Git, reduzindo commits e reconstruções do GitHub Pages.
-- As miniaturas usam o SHA do conteúdo na URL para cache persistente; o catálogo é revalidado periodicamente e a galeria consulta atualizações a cada 60 segundos.
+- As miniaturas usam o SHA do conteúdo na URL e um service worker com Cache Storage para cache persistente no dispositivo. Uma nova versão recebe outra URL, portanto a atualização não fica presa à miniatura antiga.
+- O catálogo é revalidado periodicamente e a galeria consulta atualizações a cada 60 segundos.
