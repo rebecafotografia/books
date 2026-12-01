@@ -66,3 +66,12 @@ No painel **?admin=1**, abra o álbum e vá a **Categorias & seleção**:
 4. Clique em **Salvar alterações** para publicar as categorias e atribuições no GitHub. Uma categoria nova ainda não salva existe somente na tela até esse passo.
 
 No álbum do cliente, o primeiro filtro é **Todas as fotos**, seguido pelas categorias cadastradas. Fotos sem categoria continuam aparecendo em Todas.
+
+
+## Desempenho de galerias grandes
+
+- Os originais continuam em alta resolução para abertura e download.
+- O painel gera miniaturas WebP de até 1600 px, em `albums/<album>/thumbs/`, sem alterar os originais.
+- Em álbuns já existentes, use **Otimizar fotos já enviadas** uma vez para gerar as miniaturas que faltam. GIFs animados e vídeos não são convertidos.
+- Novos uploads de fotos geram miniaturas automaticamente. O upload usa até dois arquivos em paralelo e publica o lote em um único commit Git, reduzindo commits e reconstruções do GitHub Pages.
+- As miniaturas usam o SHA do conteúdo na URL para cache persistente; o catálogo é revalidado periodicamente e a galeria consulta atualizações a cada 60 segundos.
