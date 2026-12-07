@@ -7,7 +7,10 @@
   "videoCover": "",
   "categories": {
     "photos": [
-      "Making Of noiva"
+      "Making Of noiva",
+      "Decoração",
+      "Noivo",
+      "Convidados"
     ],
     "videos": []
   },
@@ -59,6 +62,31 @@
     ],
     "a6.png": [
       "Making Of noiva"
+    ],
+    "n7.png": [
+      "Noivo"
+    ],
+    "n5.png": [
+      "Noivo"
+    ],
+    "n2.png": [
+      "Noivo"
+    ],
+    "n1.png": [
+      "Noivo"
+    ],
+    "b3.png": [
+      "Making Of noiva"
+    ],
+    "b2.png": [
+      "Making Of noiva"
+    ],
+    "b1.png": [
+      "Making Of noiva"
+    ],
+    "b4.png": [
+      "Making Of noiva"
     ]
-  }
+  },
+  "thumbnails": {}
 }
