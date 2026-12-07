@@ -76,3 +76,6 @@ No álbum do cliente, o primeiro filtro é **Todas as fotos**, seguido pelas cat
 - Novos uploads de fotos geram miniaturas automaticamente. O upload usa até dois arquivos em paralelo e publica o lote em um único commit Git, reduzindo commits e reconstruções do GitHub Pages.
 - As miniaturas usam o SHA do conteúdo na URL e um service worker com Cache Storage para cache persistente no dispositivo. Uma nova versão recebe outra URL, portanto a atualização não fica presa à miniatura antiga.
 - O catálogo é revalidado periodicamente e a galeria consulta atualizações a cada 60 segundos.
+
+## Google Fotos por categoria (experimental)
+No editor, selecione uma categoria de Fotografias, escolha Google Fotos, cole o link compartilhado e clique em Salvar e sincronizar fotografias. O Actions gera apenas external-photos.json; a galeria lê o manifesto diretamente do GitHub. Sincronização também a cada seis horas ou manualmente em Actions → Sincronizar Google Fotos. Links e fotos precisam ser autorizados para acesso público. O método não é oficial; pode mudar, e downloads podem ser bloqueados por CORS. A versão inicial importa a primeira página de álbuns grandes e indica lista parcial no editor. Favoritos externos aparecem em Favoritos, não em Todas as fotos. Para voltar a uploads, altere a origem e salve.

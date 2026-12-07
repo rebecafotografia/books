@@ -1,0 +1,37 @@
+name: Sincronizar Google Fotos
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'albums/**/album.json'
+      - 'scripts/sync-google-photos.mjs'
+      - '.github/workflows/google-photos.yml'
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: google-photos-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/sync-google-photos.test.mjs
+      - run: node scripts/sync-google-photos.mjs
+      - name: Publicar somente manifestos
+        run: |
+          git add -A -- albums
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "books: sincronizar Google Fotos"
+          git push origin HEAD:main

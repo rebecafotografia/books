@@ -10,15 +10,21 @@ window.RebecaCategoryManager=(()=>{
       photos:unique(normalized(current.categories?.photos)),
       videos:unique(normalized(current.categories?.videos))
     };
-    const assignments={};
+    const externalSources=Object.assign(Object.create(null),current.externalSources||{});const assignments={};
     for(const [name,list] of Object.entries(current.assignments||{}))assignments[name]=unique(normalized(list));
     const media=(current.media||[]).filter(m=>m.type==='photo'||m.type==='video');
     let type='photos',active='',selected=new Set(),drag=false,paint=false,paintAdd=true,busy=false,dirty=false,cards=new Map();
     const namesFor=()=>media.filter(m=>m.type===(type==='photos'?'photo':'video'));
     function setDirty(){dirty=true;el(root,'[data-save]').textContent='Salvar alterações *'}
-    root.innerHTML='<div class="studio-cats"><div class="studio-heading"><div><span class="studio-kicker">ORGANIZAÇÃO DO ÁLBUM</span><h2>Categorias & seleção</h2><p class="adminHint">Crie quantas categorias precisar. Selecione uma ou várias fotos e atribua à categoria desejada.</p></div></div><div class="studio-type"><button type="button" data-type="photos">Fotografias</button><button type="button" data-type="videos">Vídeos</button></div><div class="studio-create"><input data-newcat placeholder="Nome da categoria, ex.: Making of" maxlength="50" aria-label="Nova categoria"><button type="button" class="pill dark" data-add>+ Criar categoria</button></div><div class="studio-categories" data-categories></div><div class="studio-selection"><strong data-count>0 selecionadas</strong><div class="studio-selection-actions"><button type="button" class="pill" data-select-all>Selecionar todas</button><button type="button" class="pill" data-clear>Limpar seleção</button><button type="button" class="pill" data-paint aria-pressed="false">Arrastar para selecionar</button></div></div><div class="studio-batch"><span data-category-hint>Escolha uma categoria para organizar as fotos.</span><div class="studio-batch-actions"><button type="button" class="pill dark" data-apply>Adicionar à categoria</button><button type="button" class="pill" data-unassign>Remover da categoria</button><button type="button" class="pill" data-delete-category>Excluir categoria</button></div></div><div class="studio-media-grid" data-grid></div><div class="studio-save"><span class="adminHint">As fotos permanecem no álbum. As categorias são apenas uma organização.</span><button type="button" class="pill dark" data-save>Salvar alterações</button></div></div>';
+    root.innerHTML='<div class="studio-cats"><div class="studio-heading"><div><span class="studio-kicker">ORGANIZAÇÃO DO ÁLBUM</span><h2>Categorias & seleção</h2><p class="adminHint">Crie quantas categorias precisar. Selecione uma ou várias fotos e atribua à categoria desejada.</p></div></div><div class="studio-type"><button type="button" data-type="photos">Fotografias</button><button type="button" data-type="videos">Vídeos</button></div><div class="studio-create"><input data-newcat placeholder="Nome da categoria, ex.: Making of" maxlength="50" aria-label="Nova categoria"><button type="button" class="pill dark" data-add>+ Criar categoria</button></div><div class="studio-categories" data-categories></div><div data-source-panel hidden style="margin:12px 0 18px;padding:14px;border:1px solid var(--line);border-radius:8px"><label style="display:grid;gap:8px;font-size:12px">Origem das fotos<select data-source-mode style="padding:10px;border:1px solid var(--line);border-radius:6px;background:white"><option value="upload">Upload convencional</option><option value="google">Google Fotos (álbum compartilhado)</option></select></label><div data-source-link hidden style="margin-top:10px"><input data-source-url type="url" placeholder="https://photos.app.goo.gl/..." aria-label="Link compartilhado" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:6px"><p class="adminHint">Use apenas álbuns autorizados para compartilhamento público. As fotos aparecem apenas nesta categoria. Salve para sincronizar.</p><button type="button" class="pill dark" data-sync>Salvar e sincronizar fotografias</button><p class="adminHint" data-sync-status></p></div></div><div class="studio-selection"><strong data-count>0 selecionadas</strong><div class="studio-selection-actions"><button type="button" class="pill" data-select-all>Selecionar todas</button><button type="button" class="pill" data-clear>Limpar seleção</button><button type="button" class="pill" data-paint aria-pressed="false">Arrastar para selecionar</button></div></div><div class="studio-batch"><span data-category-hint>Escolha uma categoria para organizar as fotos.</span><div class="studio-batch-actions"><button type="button" class="pill dark" data-apply>Adicionar à categoria</button><button type="button" class="pill" data-unassign>Remover da categoria</button><button type="button" class="pill" data-delete-category>Excluir categoria</button></div></div><div class="studio-media-grid" data-grid></div><div class="studio-save"><span class="adminHint">As fotos permanecem no álbum. As categorias são apenas uma organização.</span><button type="button" class="pill dark" data-save>Salvar alterações</button></div></div>';
     const list=el(root,'[data-categories]'),grid=el(root,'[data-grid]'),count=el(root,'[data-count]');
-    const renderControls=()=>{
+    let syncRequest='',sourceRevision=0;
+const panel=el(root,'[data-source-panel]'),mode=el(root,'[data-source-mode]'),input=el(root,'[data-source-url]'),linkPanel=el(root,'[data-source-link]');
+function sourceControls(){const show=type==='photos'&&!!active;panel.hidden=!show;const google=show&&Object.hasOwn(externalSources,active);mode.value=google?'google':'upload';linkPanel.hidden=!google;input.value=google?externalSources[active]:'';grid.classList.toggle('hidden',google);el(root,'[data-count]').parentElement.classList.toggle('hidden',google);el(root,'[data-apply]').classList.toggle('hidden',google);el(root,'[data-unassign]').classList.toggle('hidden',google);const status=el(root,'[data-sync-status]');status.textContent='';const rev=++sourceRevision;if(google&&input.value)window.booksExternalManifest(current.slug).then(data=>{if(rev!==sourceRevision)return;const item=data?.categories?.find(x=>x.name===active&&x.link===externalSources[active]);status.textContent=item?(item.error?'Falha: '+item.error:item.photos.length+' fotos sincronizadas'+(item.partial?' (lista parcial)':'')):'Aguardando sincronização.'})}
+mode.onchange=()=>{if(!active)return;if(mode.value==='google')externalSources[active]='';else delete externalSources[active];setDirty();sourceControls()};
+input.oninput=()=>{if(active){externalSources[active]=input.value.trim();setDirty();++sourceRevision;el(root,'[data-sync-status]').textContent='Salve para sincronizar.'}};
+el(root,'[data-sync]').onclick=()=>{syncRequest=String(Date.now());setDirty();el(root,'[data-save]').click()};
+const renderControls=()=>{
       root.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===type));
       list.innerHTML='<button type="button" class="studio-chip '+(!active?'active':'')+'" data-cat="">Todas '+(type==='photos'?'as fotos':'os vídeos')+'</button>'+categories[type].map(c=>'<button type="button" class="studio-chip '+(active===c?'active':'')+'" data-cat="'+escape(c)+'">'+escape(c)+'</button>').join('');
       el(root,'[data-category-hint]').textContent=active?'Categoria: '+active:'Selecione uma categoria acima para atribuir as mídias.';
@@ -28,7 +34,7 @@ window.RebecaCategoryManager=(()=>{
       el(root,'[data-paint]').classList.toggle('active',paint);
       el(root,'[data-paint]').setAttribute('aria-pressed',String(paint));
       grid.classList.toggle('paint-mode',paint);
-      updateSelection();
+      updateSelection();sourceControls();
     };
     const updateSelection=(onlyName)=>{
       count.textContent=selected.size+' '+(selected.size===1?'selecionada':'selecionadas');
@@ -68,7 +74,7 @@ window.RebecaCategoryManager=(()=>{
     grid.addEventListener('pointermove',e=>{if(!drag)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-media]');if(target&&grid.contains(target))setSelected(target.dataset.media,paintAdd)});
     for(const name of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(name,()=>{drag=false});
     const apply=(adding)=>{
-      if(!active||!selected.size)return;
+      if(!active||!selected.size||(type==='photos'&&Object.hasOwn(externalSources,active)))return;
       for(const name of selected){const tags=new Set(assignments[name]||[]);if(adding)tags.add(active);else tags.delete(active);assignments[name]=[...tags]}
       setDirty();for(const name of selected)updateCard(name);toast(adding?'Fotos adicionadas à categoria.':'Fotos removidas da categoria.');
     };
@@ -76,18 +82,18 @@ window.RebecaCategoryManager=(()=>{
     el(root,'[data-unassign]').onclick=()=>apply(false);
     el(root,'[data-delete-category]').onclick=()=>{
       if(!active)return;if(!confirm('Excluir a categoria "'+active+'"? As fotos não serão apagadas.'))return;
-      categories[type]=categories[type].filter(x=>x!==active);
+      if(type==='photos')delete externalSources[active];categories[type]=categories[type].filter(x=>x!==active);
       for(const name of Object.keys(assignments)){const entry=media.find(m=>m.name===name);if(entry?.type===(type==='photos'?'photo':'video'))assignments[name]=assignments[name].filter(x=>x!==active)}
       active='';setDirty();renderControls();for(const name of media.map(m=>m.name))updateCard(name)
     };
     el(root,'[data-save]').onclick=async()=>{
-      if(busy)return;busy=true;const button=el(root,'[data-save]');button.disabled=true;button.textContent='Salvando…';
+      if(busy)return;for(const [name,link] of Object.entries(externalSources)){if(!link)return toast('Informe o link do Google Fotos para '+name+'.')}busy=true;const button=el(root,'[data-save]');button.disabled=true;button.textContent='Salvando…';
       try{
         const form=document.querySelector('#albumForm')?.elements;
-        const b={slug:current.slug,title:form?.namedItem('title').value||current.title,subtitle:form?.namedItem('subtitle').value||'',font:form?.namedItem('font').value||'serif',scale:Number(form?.namedItem('scale').value)||1,cover:form?.namedItem('cover').value||'',videoCover:form?.namedItem('videoCover').value||'',categories,assignments};
+        const b={slug:current.slug,title:form?.namedItem('title').value||current.title,subtitle:form?.namedItem('subtitle').value||'',font:form?.namedItem('font').value||'serif',scale:Number(form?.namedItem('scale').value)||1,cover:form?.namedItem('cover').value||'',videoCover:form?.namedItem('videoCover').value||'',categories,assignments,externalSources,...(syncRequest?{syncRequest}:{})};
         const result=await api('/api/admin/album',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
         if(!result?.verified)throw new Error('O GitHub não confirmou a gravação. Tente salvar novamente.');
-        current.categories=JSON.parse(JSON.stringify(categories));current.assignments=JSON.parse(JSON.stringify(assignments));
+        current.categories=JSON.parse(JSON.stringify(categories));current.assignments=JSON.parse(JSON.stringify(assignments));current.externalSources=JSON.parse(JSON.stringify(externalSources));sourceControls();
         dirty=false;button.textContent='Salvo no GitHub ✓';toast('Categorias salvas e conferidas no GitHub.');
       }catch(err){toast(err.message)}finally{busy=false;button.disabled=false;if(dirty)button.textContent='Salvar alterações *';else if(button.textContent!=='Salvo no GitHub ✓')button.textContent='Salvar alterações';}
     };
