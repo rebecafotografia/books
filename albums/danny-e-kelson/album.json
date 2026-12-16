@@ -1,8 +1,9 @@
 {
   "externalSources": {
-    "Convidados": "https://photos.app.goo.gl/Wm7n1ktj4Udtsvui8"
+    "Convidados": "https://photos.app.goo.gl/Wm7n1ktj4Udtsvui8",
+    "PRÉ-WEDD": "https://photos.app.goo.gl/gHWo5ySsRM9cWMGg9"
   },
-  "syncRequest": "1797448865165",
+  "syncRequest": "1797458350728",
   "title": "Danny & Kelson",
   "subtitle": "O nosso grande dia",
   "font": "serif",
@@ -14,7 +15,8 @@
       "Noivo",
       "Making Of noiva",
       "Cerimonia",
-      "Convidados"
+      "Convidados",
+      "PRÉ-WEDD"
     ],
     "videos": []
   },
